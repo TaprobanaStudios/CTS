@@ -36,3 +36,6 @@ build/
 .env
 .env.*
 !.env.example
+
+# Sherlock QA agent - generated tests (do not commit)
+sherlock_tests/

@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DNS User Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0F172A;
+    --body: #334155;
+    --muted: #64748B;
+    --line: #E2E8F0;
+    --soft: #F8FAFC;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --green: #059669;
+    --green-soft: #ECFDF5;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --navy: #0B1220;
+  }
+
+  @page {
+    size: A4;
+    margin: 20mm 18mm 22mm 18mm;
+    @bottom-left { content: "DNS User Guide"; font: 500 8pt Roboto, sans-serif; color: #94A3B8; }
+    @bottom-right { content: "Page " counter(page); font: 500 8pt Roboto, sans-serif; color: #94A3B8; }
+  }
+  @page cover {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: Roboto, Arial, sans-serif; font-size: 10.5pt; line-height: 1.6; color: var(--body); }
+
+  /* ---------- cover ---------- */
+  .cover {
+    page: cover;
+    height: 297mm;
+    width: 210mm;
+    background-color: var(--navy);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 7mm 7mm;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28mm 24mm 22mm;
+    break-after: page;
+  }
+  .cover .brand { font-weight: 900; font-size: 64pt; letter-spacing: 0.06em; line-height: 1; }
+  .cover .bar { width: 22mm; height: 1.6mm; border-radius: 1mm; background: #3B82F6; margin: 9mm 0 12mm; }
+  .cover h1 { font-size: 30pt; line-height: 1.15; margin: 0; color: #fff; font-weight: 700; letter-spacing: -0.01em; }
+  .cover .sub { font-size: 13pt; color: rgba(255, 255, 255, 0.72); margin-top: 5mm; max-width: 135mm; }
+  .cover .meta { display: flex; gap: 14mm; font-size: 9.5pt; color: rgba(255, 255, 255, 0.6); }
+  .cover .meta b { display: block; color: #fff; font-weight: 500; font-size: 10.5pt; margin-top: 1mm; }
+
+  /* ---------- headings and text ---------- */
+  h2 { font-size: 20pt; color: var(--ink); margin: 0 0 3mm; line-height: 1.2; letter-spacing: -0.01em; }
+  h2 .num { color: var(--blue); margin-right: 3mm; }
+  h3 { font-size: 13pt; color: var(--ink); margin: 7mm 0 2mm; break-after: avoid; }
+  h4 { font-size: 10.5pt; color: var(--ink); margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  .lead { font-size: 11.5pt; color: var(--muted); margin-bottom: 5mm; }
+  section.chapter { break-before: page; }
+  strong { color: var(--ink); font-weight: 700; }
+  .ui { font-weight: 700; color: var(--ink); }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.4mm; }
+  ol.steps { counter-reset: step; list-style: none; padding-left: 0; }
+  ol.steps > li { counter-increment: step; position: relative; padding-left: 10mm; margin-bottom: 2.4mm; }
+  ol.steps > li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 0.3mm;
+    width: 6.2mm; height: 6.2mm; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 700; font-size: 8.5pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ---------- screenshots ---------- */
+  figure { margin: 4mm 0 6mm; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 0.3mm solid var(--line); border-radius: 2.5mm; box-shadow: 0 1.5mm 4mm rgba(15, 23, 42, 0.08); }
+  figure img { max-height: 100mm; width: auto; max-width: 100%; margin: 0 auto; }
+  .split { display: grid; grid-template-columns: 1fr 74mm; gap: 7mm; align-items: start; margin: 2mm 0 5mm; break-inside: avoid; }
+  .split ol.steps { margin-top: 1mm; }
+  .split figure { margin: 0; }
+  figure.dialog img { width: 100%; max-height: 118mm; object-fit: contain; }
+  figure.phone img { width: 38%; margin: 0 auto; }
+  figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 2mm; text-align: center; }
+  figcaption b { color: var(--ink); }
+
+  /* ---------- callouts ---------- */
+  .note { border-radius: 2.5mm; padding: 3.2mm 4mm; margin: 4mm 0; break-inside: avoid; font-size: 10pt; }
+  .note .tag { display: inline-block; font-weight: 700; font-size: 8pt; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1mm; }
+  .note p:last-child, .note ul:last-child { margin-bottom: 0; }
+  .note.tip { background: var(--green-soft); border-left: 1.2mm solid var(--green); }
+  .note.tip .tag { color: var(--green); }
+  .note.info { background: var(--blue-soft); border-left: 1.2mm solid var(--blue); }
+  .note.info .tag { color: var(--blue); }
+  .note.warn { background: var(--amber-soft); border-left: 1.2mm solid #F59E0B; }
+  .note.warn .tag { color: var(--amber); }
+  .badge { display: inline-block; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.6mm 2.2mm; border-radius: 1.2mm; vertical-align: 1.2mm; margin-left: 2mm; }
+  .badge.admin { background: #F5F3FF; color: #7C3AED; }
+  .badge.both { background: var(--green-soft); color: var(--green); }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.5pt; break-inside: auto; }
+  th { text-align: left; background: var(--soft); color: var(--ink); font-weight: 700; padding: 2.2mm 3mm; border-bottom: 0.4mm solid var(--line); }
+  td { padding: 2.2mm 3mm; border-bottom: 0.3mm solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.yes { color: var(--green); font-weight: 700; }
+  td.no { color: #DC2626; font-weight: 700; }
+
+  /* ---------- contents ---------- */
+  .toc { list-style: none; padding: 0; margin: 6mm 0 0; }
+  .toc li { display: flex; align-items: baseline; gap: 3mm; padding: 2.4mm 0; border-bottom: 0.3mm solid var(--line); margin: 0; }
+  .toc .n { color: var(--blue); font-weight: 700; width: 8mm; }
+  .toc a { color: var(--ink); text-decoration: none; font-weight: 500; }
+  .toc .d { color: var(--muted); font-size: 9pt; margin-left: auto; text-align: right; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .card { border: 0.3mm solid var(--line); border-radius: 2.5mm; padding: 4mm; break-inside: avoid; }
+  .card h4 { margin-top: 0; }
+  dl.glossary { margin: 0; columns: 2; column-gap: 9mm; }
+  dl.glossary dt:first-child { margin-top: 0; }
+  dl.glossary dd { break-before: avoid; break-inside: avoid; }
+  dl.glossary dt { font-weight: 700; color: var(--ink); margin-top: 3mm; break-after: avoid; }
+  dl.glossary dd { margin: 0.5mm 0 0; }
+</style>
+</head>
+<body>
+
+<!-- ======================================================= COVER -->
+<div class="cover">
+  <div>
+    <div class="brand">DNS</div>
+    <div class="bar"></div>
+    <h1>User Guide</h1>
+    <div class="sub">Inventory, bin card, production and sales management. How to use every part of the system, for administrators and clerks.</div>
+  </div>
+  <div class="meta">
+    <div>Version<b>1.0</b></div>
+    <div>Date<b>October 2026</b></div>
+    <div>Prepared by<b>Taprobana Studios</b></div>
+  </div>
+</div>
+
+<!-- ======================================================= CONTENTS -->
+<section>
+  <h2>Contents</h2>
+  <ul class="toc">
+    <li><span class="n">1</span><a href="#intro">Introduction</a><span class="d">What DNS does, user roles, key terms</span></li>
+    <li><span class="n">2</span><a href="#start">Getting started</a><span class="d">Signing in and out, passwords, devices</span></li>
+    <li><span class="n">3</span><a href="#layout">Finding your way around</a><span class="d">Sidebar, home page, breadcrumbs, tables</span></li>
+    <li><span class="n">4</span><a href="#overview">Overview dashboard</a><span class="d">Admin</span></li>
+    <li><span class="n">5</span><a href="#staff">Staff</a><span class="d">Admin</span></li>
+    <li><span class="n">6</span><a href="#accounts">Login accounts</a><span class="d">Admin</span></li>
+    <li><span class="n">7</span><a href="#inventory">Inventory</a><span class="d">Admin and clerk</span></li>
+    <li><span class="n">8</span><a href="#material">Material bin card</a><span class="d">Admin and clerk</span></li>
+    <li><span class="n">9</span><a href="#production">Recording production</a><span class="d">Admin and clerk</span></li>
+    <li><span class="n">10</span><a href="#prodbin">Production bin card</a><span class="d">Admin and clerk</span></li>
+    <li><span class="n">11</span><a href="#sales">Recording sales</a><span class="d">Admin</span></li>
+    <li><span class="n">12</span><a href="#corrections">Correcting mistakes and Edit History</a><span class="d">Admin</span></li>
+    <li><span class="n">13</span><a href="#clerk">Quick guide for clerks</a><span class="d">Clerk</span></li>
+    <li><span class="n">14</span><a href="#faq">Questions and troubleshooting</a><span class="d">Everyone</span></li>
+    <li><span class="n">15</span><a href="#glossary">Glossary</a><span class="d">Everyone</span></li>
+  </ul>
+  <div class="note info" style="margin-top: 10mm">
+    <span class="tag">About the screenshots</span>
+    <p>The pictures in this guide were taken with sample data (made-up products, staff and figures). Your screens will show your own records, but the layout and buttons are the same.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 1 INTRODUCTION -->
+<section class="chapter" id="intro">
+  <h2><span class="num">1</span>Introduction</h2>
+  <p class="lead">DNS keeps track of the raw materials your factory buys, the products it makes from them, and the products it sells, so that stock figures are always up to date and every movement can be traced.</p>
+
+  <h3>What the system does</h3>
+  <ul>
+    <li><strong>Inventory</strong>: a list of every material (cement, sand, metal and so on) with the quantity in stock right now.</li>
+    <li><strong>Material bin card</strong>: a ledger for each material showing every delivery and every use, with the balance after each one.</li>
+    <li><strong>Production</strong>: a daily record of what was made, how many were damaged, and which materials were used. Materials are taken out of stock automatically.</li>
+    <li><strong>Production bin card</strong>: a ledger for each product, showing what was made, used, damaged and sold.</li>
+    <li><strong>Sales</strong>: a record of products sold and their selling price, with the profit over material cost.</li>
+    <li><strong>Overview</strong>: a dashboard with production, sales, revenue and stock at a glance.</li>
+  </ul>
+
+  <h3>Who uses it: two kinds of user</h3>
+  <p>Every person who signs in has one of two roles. The role decides what they can see and do.</p>
+  <div class="two">
+    <div class="card">
+      <h4>Admin</h4>
+      <p>Sees and manages everything: the dashboard, staff, login accounts, sales and revenue, and the Edit History. Only an admin can correct a saved record or create clerk accounts.</p>
+    </div>
+    <div class="card">
+      <h4>Clerk</h4>
+      <p>Enters the day-to-day quantities: loads and deducts material stock, records production, and looks at inventory and bin cards. A clerk never sees sales, prices, revenue, staff details or the Edit History.</p>
+    </div>
+  </div>
+
+  <h4>What each role can do</h4>
+  <table>
+    <tr><th>Part of the system</th><th style="width: 22%">Admin</th><th style="width: 22%">Clerk</th></tr>
+    <tr><td>Overview dashboard (production, sales, revenue)</td><td class="yes">Yes</td><td class="no">No: simple home page instead</td></tr>
+    <tr><td>Staff and Login Accounts</td><td class="yes">Yes</td><td class="no">No</td></tr>
+    <tr><td>Inventory (view, add a new material)</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Material bin card (view, load and deduct stock)</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Record production</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Production bin card</td><td class="yes">Yes</td><td class="yes">Yes, without sale prices</td></tr>
+    <tr><td>Record sales, see prices and revenue</td><td class="yes">Yes</td><td class="no">No</td></tr>
+    <tr><td>Correct a saved entry, Edit History</td><td class="yes">Yes</td><td class="no">No</td></tr>
+    <tr><td>Change own password</td><td class="yes">Yes</td><td class="no">No: an admin sets it</td></tr>
+  </table>
+  <p>These rules are enforced by the server, not only by hiding buttons, so a clerk cannot reach admin information even by typing a web address.</p>
+
+  <h3>A few terms used throughout</h3>
+  <ul>
+    <li><strong>Stock ID</strong>: every delivery (load) of a material gets its own code, such as <span class="ui">CEM-261014-01</span> (material, date, number). It lets the system keep each delivery's price separately.</li>
+    <li><strong>O/S</strong> (opening stock): the balance just before a line in a ledger. <strong>Balance</strong> is the balance just after it.</li>
+    <li><strong>Usable output</strong>: pieces produced minus pieces damaged.</li>
+  </ul>
+  <p>A full glossary is at the end of this guide.</p>
+</section>
+
+<!-- ======================================================= 2 GETTING STARTED -->
+<section class="chapter" id="start">
+  <h2><span class="num">2</span>Getting started</h2>
+  <p class="lead">DNS runs in a web browser. There is nothing to install: open the web address you were given in Chrome, Edge, Safari or Firefox, on a computer, tablet or phone.</p>
+
+  <h3>Signing in</h3>
+  <ol class="steps">
+    <li>Open the DNS web address. The sign-in page appears.</li>
+    <li>Enter your <span class="ui">Username</span> and <span class="ui">Password</span>. Use the eye button at the end of the password box to check what you typed.</li>
+    <li>Click <span class="ui">Sign in</span>. Admins arrive at the Overview dashboard; clerks arrive at their home page.</li>
+  </ol>
+  <figure>
+    <img src="images/01-login.jpg" alt="Sign-in page">
+    <figcaption><b>Figure 2.1</b> The sign-in page</figcaption>
+  </figure>
+  <p>If the username or password is wrong, the page says <span class="ui">Invalid username or password</span>. For security it does not say which of the two was wrong.</p>
+
+  <h3>Signing out</h3>
+  <p>Admins click the sign-out arrow next to their name at the bottom of the sidebar. Clerks click <span class="ui">Log out</span> at the bottom of their sidebar. Always sign out on a shared computer.</p>
+
+  <h3>When you are signed out automatically</h3>
+  <p>For safety, a sign-in lasts for one working day (12 hours). You are also signed out at once if an admin sets a new password for you or deactivates your account. In those cases the sign-in page shows <span class="ui">Your session has ended. Please sign in again.</span></p>
+
+  <h3>Passwords</h3>
+  <ul>
+    <li>Passwords must be at least <strong>8 characters</strong>. They are stored in encrypted form; nobody, including admins, can read an existing password.</li>
+    <li><strong>Clerks cannot change their own password.</strong> If a clerk forgets it, an admin sets a new one (see section 6).</li>
+    <li>Admins change their own password from <span class="ui">Login Accounts &rarr; Change my password</span>.</li>
+  </ul>
+  <div class="note warn">
+    <span class="tag">Important</span>
+    <p>The first admin account is created with a temporary password supplied with the system. Change it the first time you sign in, and do not share admin passwords.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 3 LAYOUT -->
+<section class="chapter" id="layout">
+  <h2><span class="num">3</span>Finding your way around</h2>
+
+  <h3>Admin: the sidebar</h3>
+  <p>On the left of every admin page is the sidebar. It lists, from top to bottom: <span class="ui">Overview</span>, <span class="ui">Staff</span>, <span class="ui">Login Accounts</span>, <span class="ui">Inventory</span>, <span class="ui">Bin Cards</span> (with <span class="ui">Material Bin Card</span> and <span class="ui">Production Bin Card</span> under it), <span class="ui">Production</span>, <span class="ui">Sales</span> and <span class="ui">Edit History</span>. The page you are on is highlighted. Your name and the sign-out button are at the bottom.</p>
+  <p>On a phone the sidebar is hidden; tap the menu button (three lines) at the top left to open it.</p>
+
+  <h3>Clerk: the home page</h3>
+  <p>Clerks have a simpler screen: a narrow strip on the left with <span class="ui">DNS</span> and <span class="ui">Log out</span>, and a home page with four large buttons, one for each job.</p>
+  <figure>
+    <img src="images/19-clerk-home.jpg" alt="Clerk home page">
+    <figcaption><b>Figure 3.1</b> The clerk home page: Inventory, Material Bin Card, Production Bin Card and Record Production</figcaption>
+  </figure>
+
+  <h3>Breadcrumbs: going back</h3>
+  <p>At the top of each page a line of links shows where you are, for example <span class="ui">&larr; Home / Inventory</span> or <span class="ui">&larr; Material Bin Card / Cement</span>. Click any blue link in it to go back to that page.</p>
+
+  <h3>Working with tables</h3>
+  <p>Most pages show a table. They all work the same way:</p>
+  <ul>
+    <li><strong>Search</strong>: type in the search box above the table; the list updates as you type.</li>
+    <li><strong>Filter tabs</strong>: buttons such as <span class="ui">All Movements</span>, <span class="ui">Stock In (+)</span> and <span class="ui">Stock Out (-)</span> narrow the list. The selected tab is shown in solid blue.</li>
+    <li><strong>Sort</strong>: click a column heading that has an arrow to change the order.</li>
+    <li><strong>Pages</strong>: long lists are split into pages. Use the page numbers at the bottom, and <span class="ui">Rows per page</span> to show more at once.</li>
+    <li><strong>Full screen</strong>: the expand button at the top right of a table shows it on the whole screen, useful on a laptop. Click it again to return.</li>
+  </ul>
+  <p>All dates and times are shown in Sri Lankan time.</p>
+</section>
+
+<!-- ======================================================= 4 OVERVIEW -->
+<section class="chapter" id="overview">
+  <h2><span class="num">4</span>Overview dashboard <span class="badge admin">Admin</span></h2>
+  <p class="lead">The Overview is the admin's first page after signing in. It summarises production, sales, revenue and stock for a period you choose.</p>
+  <figure>
+    <img src="images/02-dashboard.jpg" alt="Overview dashboard">
+    <figcaption><b>Figure 4.1</b> The Overview dashboard, showing the current month</figcaption>
+  </figure>
+
+  <h3>Choosing the period</h3>
+  <p>Use the buttons at the top: <span class="ui">Today</span>, <span class="ui">Week</span>, <span class="ui">Month</span>, <span class="ui">Quarter</span> or <span class="ui">Year</span>. Every figure and chart on the page changes to match. The line under the title states the exact dates covered. The refresh button reloads the figures.</p>
+
+  <h3>The summary tiles</h3>
+  <table>
+    <tr><th style="width: 28%">Tile</th><th>What it shows</th></tr>
+    <tr><td>Produced</td><td>Pieces produced in the period, and the average per production day.</td></tr>
+    <tr><td>Sold</td><td>Pieces sold, and their sales value.</td></tr>
+    <tr><td>Sales revenue</td><td>Total sales value, and how much it is above the material cost of what was sold.</td></tr>
+    <tr><td>Material cost</td><td>Cost of all materials used in production in the period.</td></tr>
+    <tr><td>Damage rate</td><td>Damaged pieces as a percentage of pieces produced.</td></tr>
+    <tr><td>Active staff</td><td>Number of staff members currently active.</td></tr>
+  </table>
+
+  <h3>Charts and lists</h3>
+  <ul>
+    <li><strong>Production and sales</strong>: for each day, week or month of the period, a bar of pieces produced (green for good pieces, red for damaged) next to a blue bar of pieces sold.</li>
+    <li><strong>Material stock</strong>: how many materials are healthy, low or out of stock, and which ones need attention. <span class="ui">Inventory &rarr;</span> opens the inventory.</li>
+    <li><strong>Sales revenue</strong>: sales value over the period.</li>
+    <li><strong>Product stock</strong>: pieces of each product in stock now, with what moved this period. <span class="ui">Bin cards &rarr;</span> opens the production bin card.</li>
+    <li><strong>Recent activity</strong>: the latest production, sales and stock loads, newest first.</li>
+  </ul>
+  <p>The <span class="ui">Record Production</span> and <span class="ui">Record Sale</span> buttons at the top are shortcuts to those forms.</p>
+</section>
+
+<!-- ======================================================= 5 STAFF -->
+<section class="chapter" id="staff">
+  <h2><span class="num">5</span>Staff <span class="badge admin">Admin</span></h2>
+  <p class="lead">The Staff page lists everyone who works at the factory, with their NIC, contact number, address, start date, role and status.</p>
+  <figure>
+    <img src="images/03-staff.jpg" alt="Staff directory">
+    <figcaption><b>Figure 5.1</b> The Staff Directory</figcaption>
+  </figure>
+  <p>The <span class="ui">Role</span> column shows <strong>Worker</strong> for staff who do not use the system, and <strong>Clerk</strong> for staff who have been given a login (see section 6). New staff always start as Worker, with no access to DNS.</p>
+
+  <h3>Adding a staff member</h3>
+  <div class="split">
+    <ol class="steps">
+      <li>Click <span class="ui">Add Staff</span>.</li>
+      <li>Enter the <span class="ui">Staff Name</span>, <span class="ui">NIC Number</span>, <span class="ui">Contact Number</span> and <span class="ui">Address</span>.</li>
+      <li>Click <span class="ui">Save</span>.</li>
+    </ol>
+    <figure class="dialog">
+      <img src="images/04-staff-add.jpg" alt="Add staff member form">
+      <figcaption><b>Figure 5.2</b> Adding a new staff member</figcaption>
+    </figure>
+  </div>
+
+  <h3>Editing, deactivating and reactivating</h3>
+  <ul>
+    <li>Click the <strong>pencil</strong> on a row to edit that person's details.</li>
+    <li>Click the <strong>red bin</strong> to deactivate someone who has left. Their past records are kept and their status becomes <span class="ui">DEACTIVATED</span>.</li>
+    <li>To bring a deactivated person back, click the pencil on their row and confirm <span class="ui">Activate</span>.</li>
+  </ul>
+  <div class="note info">
+    <span class="tag">Good to know</span>
+    <p>Deactivating a staff member who is a clerk also switches off their login and signs them out immediately. Reactivating them on the Staff page does not switch the login back on by itself; do that on the Login Accounts page.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 6 ACCOUNTS -->
+<section class="chapter" id="accounts">
+  <h2><span class="num">6</span>Login accounts <span class="badge admin">Admin</span></h2>
+  <p class="lead">Login Accounts is where an admin decides who can sign in. A clerk login is always given to an existing staff member.</p>
+  <figure>
+    <img src="images/05-accounts.jpg" alt="Login accounts page">
+    <figcaption><b>Figure 6.1</b> The Login Accounts page</figcaption>
+  </figure>
+
+  <h3>Giving a staff member a clerk login</h3>
+  <div class="split">
+    <ol class="steps">
+      <li>Make sure the person is on the Staff page and active.</li>
+      <li>On Login Accounts, click <span class="ui">Add Clerk</span>.</li>
+      <li>Choose the person in <span class="ui">Staff Member</span>. Only active staff without a login are listed.</li>
+      <li>Choose a <span class="ui">Username</span> (3 to 30 characters: letters, numbers, dot, dash or underscore).</li>
+      <li>Enter a <span class="ui">Password</span> of at least 8 characters and type it again in <span class="ui">Confirm Password</span>.</li>
+      <li>Click <span class="ui">Create Account</span>, then give the username and password to the person yourself.</li>
+    </ol>
+    <figure class="dialog">
+      <img src="images/06-add-clerk.jpg" alt="Add clerk form">
+      <figcaption><b>Figure 6.2</b> Making a staff member a clerk</figcaption>
+    </figure>
+  </div>
+  <p>The person's role on the Staff page changes from Worker to Clerk.</p>
+
+  <h3>Setting a new password for a clerk</h3>
+  <p>Click <span class="ui">Set password</span> on the clerk's row, enter the new password twice and click <span class="ui">Save Password</span>. The old password stops working straight away and the clerk is signed out on every device.</p>
+
+  <h3>Deactivating and reactivating a login</h3>
+  <p>Click <span class="ui">Deactivate</span> to stop a clerk signing in; they are signed out immediately. Click <span class="ui">Reactivate</span> to allow it again. A login cannot be reactivated while the staff member is deactivated.</p>
+
+  <h3>Changing your own password (admin)</h3>
+  <p>Click <span class="ui">Change my password</span>, enter your current password, then the new one twice, and click <span class="ui">Save Password</span>.</p>
+</section>
+
+<!-- ======================================================= 7 INVENTORY -->
+<section class="chapter" id="inventory">
+  <h2><span class="num">7</span>Inventory <span class="badge both">Admin and clerk</span></h2>
+  <p class="lead">Inventory shows every material with its unit and current stock. The most recently updated materials are at the top.</p>
+  <figure>
+    <img src="images/07-inventory.jpg" alt="Inventory page">
+    <figcaption><b>Figure 7.1</b> The Inventory page</figcaption>
+  </figure>
+
+  <h3>Stock status</h3>
+  <p>The four tiles at the top count materials by status. Each row also has a status label:</p>
+  <table>
+    <tr><th style="width: 28%">Status</th><th>Meaning</th></tr>
+    <tr><td>In Stock</td><td>More than 10 units in stock.</td></tr>
+    <tr><td>Low Stock</td><td>10 units or fewer. Time to order more.</td></tr>
+    <tr><td>Out of Stock</td><td>Nothing left.</td></tr>
+  </table>
+  <p>Use the status list next to the search box to show only materials with one status. <span class="ui">View</span> on a row opens that material's bin card.</p>
+
+  <h3>Adding a new material</h3>
+  <div class="split">
+    <ol class="steps">
+      <li>Click <span class="ui">Add New Item</span>.</li>
+      <li>Enter the <span class="ui">Item Name</span> and choose its <span class="ui">Unit of Measure</span> (for example bags, cubes or kilograms).</li>
+      <li>Click <span class="ui">Add Item</span>. The material starts with zero stock; load stock on its bin card.</li>
+    </ol>
+    <figure class="dialog">
+      <img src="images/08-add-item.jpg" alt="Add new item form">
+      <figcaption><b>Figure 7.2</b> Adding a new material</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================= 8 MATERIAL BIN CARD -->
+<section class="chapter" id="material">
+  <h2><span class="num">8</span>Material bin card <span class="badge both">Admin and clerk</span></h2>
+  <p class="lead">A bin card is the full history of one material: every delivery in, every quantity out, and the balance after each one.</p>
+
+  <h3>The bin cards page</h3>
+  <p>Each material has a card showing its current balance. The <span class="ui">All Materials Ledger</span> card opens one combined ledger for every material. Search for a material by name at the top; the page shows eight cards at a time.</p>
+  <figure>
+    <img src="images/09-material-cards.jpg" alt="Material bin cards">
+    <figcaption><b>Figure 8.1</b> Material bin cards</figcaption>
+  </figure>
+
+  <h3>Reading a material's ledger</h3>
+  <p>Click <span class="ui">Open Card</span> on a material to see its ledger. The current balance is shown at the top right.</p>
+  <figure>
+    <img src="images/10-material-ledger.jpg" alt="Material ledger">
+    <figcaption><b>Figure 8.2</b> The ledger for Cement</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width: 28%">Column</th><th>Meaning</th></tr>
+    <tr><td>Date</td><td>When the movement happened.</td></tr>
+    <tr><td>Stock</td><td>The Stock ID the quantity came into or out of, with its unit cost if known.</td></tr>
+    <tr><td>O/S</td><td>Opening stock: the balance before this line.</td></tr>
+    <tr><td>Movement</td><td>Green with + for stock in, red with &minus; for stock out.</td></tr>
+    <tr><td>Balance</td><td>The balance after this line.</td></tr>
+    <tr><td>Authorized By</td><td>Who approved the movement. Production deductions show <span class="ui">Daily Production</span>.</td></tr>
+    <tr><td>Remarks / Reference</td><td>Notes such as a delivery note number. Lines added automatically by production are tagged <span class="ui">Production</span>. If a line was corrected, a note shows who changed it and when.</td></tr>
+  </table>
+
+  <h3>Loading stock (a delivery arrives)</h3>
+  <div class="split">
+    <ol class="steps">
+      <li>Click <span class="ui">Load Stock</span>.</li>
+      <li>Check the <span class="ui">Material</span> (it is filled in when you start from a material's ledger).</li>
+      <li>Enter the <span class="ui">Quantity</span> received.</li>
+      <li>Optionally enter the <span class="ui">Unit Cost</span> in rupees; the total is worked out for you. If you do not know it yet, leave it empty; the cost can be entered later when the material is used in production.</li>
+      <li><span class="ui">Authorized By</span> is filled in with your name; change it if someone else approved the delivery.</li>
+      <li>Optionally add a <span class="ui">Remarks / Reference Note</span> such as the supplier or invoice number, and click <span class="ui">Confirm Load</span>.</li>
+    </ol>
+    <figure class="dialog">
+      <img src="images/11-load-stock.jpg" alt="Load stock form">
+      <figcaption><b>Figure 8.3</b> Loading stock. The form shows the stock before and after the load.</figcaption>
+    </figure>
+  </div>
+  <p>Each load becomes a new <strong>Stock ID</strong>. This matters because the price of a material can change from one delivery to the next: the system keeps each delivery's quantity and price separately.</p>
+
+  <h3>Deducting stock (wastage, breakage, other use)</h3>
+  <p>Materials used in production are taken out automatically when production is recorded (section 9). Use <span class="ui">Deduct Stock</span> only for other reasons, such as damaged bags or returns.</p>
+  <div class="split">
+    <ol class="steps">
+      <li>Click <span class="ui">Deduct Stock</span> and check the material.</li>
+      <li>Enter the <span class="ui">Quantity</span> and, if you wish, a note explaining why.</li>
+      <li>Click <span class="ui">Confirm Deduction</span>.</li>
+    </ol>
+    <figure class="dialog">
+      <img src="images/12-deduct-stock.jpg" alt="Deduct stock form">
+      <figcaption><b>Figure 8.4</b> Deducting stock</figcaption>
+    </figure>
+  </div>
+  <div class="note warn">
+    <span class="tag">Stock never goes below zero</span>
+    <p>If you try to take out more than is in stock, the system refuses and tells you how much is actually available. Check the quantity, or load the missing stock first.</p>
+  </div>
+  <p>Deductions are taken from the oldest stock first, so older deliveries are used up before newer ones.</p>
+</section>
+
+<!-- ======================================================= 9 PRODUCTION -->
+<section class="chapter" id="production">
+  <h2><span class="num">9</span>Recording production <span class="badge both">Admin and clerk</span></h2>
+  <p class="lead">Record each day's production here: what was made, how many were damaged, and the materials used. Saving it takes the materials out of stock automatically and adds the product to the production bin card.</p>
+  <p>Open it from <span class="ui">Production</span> in the admin sidebar, or <span class="ui">Record Production</span> on the clerk home page.</p>
+  <figure>
+    <img src="images/14-production-form.jpg" alt="Production form">
+    <figcaption><b>Figure 9.1</b> Recording a day's production of paving blocks</figcaption>
+  </figure>
+
+  <h3>Step 1: Production output</h3>
+  <ol class="steps">
+    <li>Check the <span class="ui">Report Date</span> (today by default).</li>
+    <li>Choose the <span class="ui">Product</span> from the list, or type a new product name to start a new product.</li>
+    <li>Enter <span class="ui">Qty Produced</span> and <span class="ui">Damages</span> (enter 0 if none were damaged). <span class="ui">Usable Output</span> shows produced minus damaged.</li>
+  </ol>
+  <p>The status is <span class="ui">Stored</span>: the finished products go into warehouse stock.</p>
+
+  <h3>Step 2: Materials used</h3>
+  <ol class="steps">
+    <li>Click <span class="ui">Add Material</span>. Each new row is added at the top.</li>
+    <li>Choose the material. You can type part of its name to find it quickly.</li>
+    <li>Choose the <span class="ui">Stock</span> it came from. <span class="ui">Auto &middot; oldest first</span> takes from the oldest deliveries first; or pick one specific Stock ID. <span class="ui">Available</span> shows how much there is.</li>
+    <li>Enter the <span class="ui">Qty Used</span>.</li>
+    <li>The <span class="ui">Unit Cost</span> comes from the stock's price. If that stock was loaded without a price, enter the unit cost here.</li>
+  </ol>
+  <p>Repeat for every material used. The <span class="ui">Line Cost</span> of each row and the total <span class="ui">Material Cost</span> at the bottom are worked out for you. Remove a row with its red bin button.</p>
+
+  <h3>Step 3: Products used (optional)</h3>
+  <p>If finished products went into this one (for example blocks that were broken up and re-processed), click <span class="ui">Add Product</span> and enter the product and quantity. They are taken out of that product's stock.</p>
+
+  <h3>Saving</h3>
+  <p><span class="ui">Record Production</span> stays grey until everything required is filled in: date, product, quantity produced, damages, and at least one material with its quantity and unit cost. A line above the button lists anything still missing. <span class="ui">Clear</span> empties the form.</p>
+  <div class="note tip">
+    <span class="tag">Tip</span>
+    <p>From a product's production bin card, the <span class="ui">Record Production</span> button opens this form with the product already filled in.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 10 PRODUCTION BIN CARD -->
+<section class="chapter" id="prodbin">
+  <h2><span class="num">10</span>Production bin card <span class="badge both">Admin and clerk</span></h2>
+  <p class="lead">The production bin card does for finished products what the material bin card does for materials.</p>
+  <figure>
+    <img src="images/15-production-cards.jpg" alt="Production bin cards">
+    <figcaption><b>Figure 10.1</b> Production bin cards</figcaption>
+  </figure>
+  <p>Each product's card shows <span class="ui">Stock on hand now</span> and, for <strong>this month only</strong>, the pieces <span class="ui">Produced</span>, <span class="ui">Damaged</span>, <span class="ui">Used</span> in other products and <span class="ui">Sold</span>. The month is named on the card. The stock on hand covers all time.</p>
+
+  <h3>A product's ledger</h3>
+  <p>Click <span class="ui">Open Card</span> to see every movement of the product. The top shows the current balance and this month's totals, including the material cost.</p>
+  <figure>
+    <img src="images/16-production-ledger.jpg" alt="Production ledger">
+    <figcaption><b>Figure 10.2</b> The ledger for one product</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Movement</strong> shows pieces in (green), damaged (red warning) and out (used or sold).</li>
+    <li><strong>O/S</strong> and <strong>Balance</strong> are the stock before and after each line.</li>
+    <li><strong>Status</strong> is Stored (produced), Sold, or Consumed (used to make another product).</li>
+    <li><strong>Inputs Used</strong> lists the materials and quantities of each production.</li>
+    <li>The tabs filter to <span class="ui">Produced (+)</span>, <span class="ui">Used / Sold (-)</span> or <span class="ui">Damaged</span>; search finds a product, material or worker.</li>
+  </ul>
+  <p>Clerks see sales in the ledger as quantities only, without prices.</p>
+</section>
+
+<!-- ======================================================= 11 SALES -->
+<section class="chapter" id="sales">
+  <h2><span class="num">11</span>Recording sales <span class="badge admin">Admin</span></h2>
+  <p class="lead">Record products leaving the factory as sales. The quantity comes out of product stock, and the price is used for revenue and profit figures.</p>
+  <figure>
+    <img src="images/17-sales.jpg" alt="Record sale form">
+    <figcaption><b>Figure 11.1</b> Recording a sale</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Open <span class="ui">Sales</span> from the sidebar.</li>
+    <li>Check the <span class="ui">Sale Date</span> and choose the <span class="ui">Product</span>.</li>
+    <li>Enter the <span class="ui">Quantity</span> and the <span class="ui">Selling Price</span> per piece.</li>
+    <li>Check the summary: stock before and after the sale, the material cost per piece, the sale total, and the profit over material cost.</li>
+    <li>Click <span class="ui">Record Sale</span>. The button stays grey until the form is complete.</li>
+  </ol>
+  <div class="note warn">
+    <span class="tag">Stock check</span>
+    <p>You cannot sell more pieces than are in stock. If you try, the system shows how many are available.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 12 CORRECTIONS -->
+<section class="chapter" id="corrections">
+  <h2><span class="num">12</span>Correcting mistakes and Edit History <span class="badge admin">Admin</span></h2>
+  <p class="lead">Mistakes happen. An admin can correct a saved stock movement, production entry or sale, and every correction is recorded so nothing is lost.</p>
+
+  <h3>Correcting an entry</h3>
+  <div class="split">
+    <ol class="steps">
+      <li>Open the material or production bin card and find the line.</li>
+      <li>Click the <strong>pencil</strong> in the <span class="ui">Edit</span> column.</li>
+      <li>Change the values that are wrong. Optionally explain why in <span class="ui">Reason for this change</span>.</li>
+      <li>Click <span class="ui">Save Changes</span>. It only becomes clickable once something has actually changed.</li>
+      <li>Type <strong>yes</strong> in the confirmation box and confirm. This extra step is there because a correction can change balances across the system.</li>
+    </ol>
+    <figure class="dialog">
+      <img src="images/13-edit-entry.jpg" alt="Edit stock load form">
+      <figcaption><b>Figure 12.1</b> Correcting a stock load</figcaption>
+    </figure>
+  </div>
+  <table>
+    <tr><th style="width: 30%">Kind of entry</th><th>What can be corrected</th></tr>
+    <tr><td>Stock load</td><td>Date, quantity, unit cost, authorised by, remarks. A new unit cost also applies to what was already taken from that stock.</td></tr>
+    <tr><td>Stock deduction (manual)</td><td>Date, quantity, authorised by, remarks.</td></tr>
+    <tr><td>Production entry</td><td>Date, quantity produced, damages. Materials used are not changed here.</td></tr>
+    <tr><td>Sale</td><td>Date, quantity, selling price.</td></tr>
+  </table>
+  <div class="note info">
+    <span class="tag">Locked lines</span>
+    <p>Material lines that were taken out automatically by a production entry show a lock instead of a pencil. They belong to that production entry and cannot be changed on their own.</p>
+  </div>
+  <p>A correction is refused if it would make any stock go below zero, for example reducing a delivery that has already been used in production. The message says how much can be changed.</p>
+  <p>After a correction, the line shows who edited it and when, how many times it has been edited, and the latest reason.</p>
+
+  <h3>Edit History</h3>
+  <p>The <span class="ui">Edit History</span> page lists every correction ever made, newest first: when it happened, who made it, the kind of record, which record, and exactly what changed from the old value to the new one, with the reason.</p>
+  <figure>
+    <img src="images/18-history.jpg" alt="Edit History page">
+    <figcaption><b>Figure 12.2</b> The Edit History</figcaption>
+  </figure>
+</section>
+
+<!-- ======================================================= 13 CLERK -->
+<section class="chapter" id="clerk">
+  <h2><span class="num">13</span>Quick guide for clerks</h2>
+  <p class="lead">This page is a short summary for clerks. The full details are in sections 7 to 10.</p>
+
+  <h3>Your daily tasks</h3>
+  <table>
+    <tr><th style="width: 34%">When</th><th>What to do</th></tr>
+    <tr><td>A delivery of material arrives</td><td><span class="ui">Material Bin Card</span> &rarr; open the material &rarr; <span class="ui">Load Stock</span>. Enter the quantity and, if known, the unit cost and delivery note.</td></tr>
+    <tr><td>Material is damaged or used for something other than production</td><td><span class="ui">Material Bin Card</span> &rarr; open the material &rarr; <span class="ui">Deduct Stock</span>, with a note saying why.</td></tr>
+    <tr><td>End of a production day</td><td><span class="ui">Record Production</span>. Enter the product, quantity, damages and every material used.</td></tr>
+    <tr><td>Checking stock</td><td><span class="ui">Inventory</span> for materials; <span class="ui">Production Bin Card</span> for finished products.</td></tr>
+  </table>
+
+  <figure>
+    <img src="images/20-clerk-inventory.jpg" alt="Clerk inventory page">
+    <figcaption><b>Figure 13.1</b> A clerk page. Use <b>Home</b> in the breadcrumb at the top to go back.</figcaption>
+  </figure>
+
+  <h3>Things to remember</h3>
+  <ul>
+    <li>If you enter something wrong, tell an admin. Clerks cannot change saved entries.</li>
+    <li>If you forget your password, ask an admin to set a new one.</li>
+    <li>Sign out with <span class="ui">Log out</span> when you finish on a shared computer.</li>
+  </ul>
+
+  <h3>On a phone</h3>
+  <p>DNS works on phones too. The home page buttons are stacked, and the sidebar opens from the menu button at the top left.</p>
+  <figure class="phone">
+    <img src="images/21-mobile.jpg" alt="Clerk home page on a phone">
+    <figcaption><b>Figure 13.2</b> The clerk home page on a phone</figcaption>
+  </figure>
+</section>
+
+<!-- ======================================================= 14 FAQ -->
+<section class="chapter" id="faq">
+  <h2><span class="num">14</span>Questions and troubleshooting</h2>
+
+  <h4>I was taken back to the sign-in page while working.</h4>
+  <p>Your sign-in expired (after 12 hours), or an admin set a new password for you or deactivated your account. Sign in again. If your password no longer works, ask an admin.</p>
+
+  <h4>I forgot my password.</h4>
+  <p>Clerks: ask an admin to set a new one (Login Accounts &rarr; Set password). Admins: if you cannot sign in at all, ask another admin or your system provider.</p>
+
+  <h4>The system says only a certain amount is available.</h4>
+  <p>You tried to take out, sell or correct more than is in stock. The message gives the available amount. Check your figure; if a delivery has not been entered yet, load it first.</p>
+
+  <h4>Record Production (or Record Sale) is greyed out.</h4>
+  <p>Something required is missing. Read the line above the button: it lists what still needs filling in. Every material row needs a material, a quantity and a unit cost.</p>
+
+  <h4>A material shows no unit cost.</h4>
+  <p>It was loaded without a price. That is allowed: enter the unit cost on the production form when the material is used. An admin can also add the cost later by correcting the load.</p>
+
+  <h4>I made a mistake in an entry.</h4>
+  <p>An admin can correct it from the bin card (section 12). The original values and the change are kept in the Edit History.</p>
+
+  <h4>A clerk cannot see Sales, Staff or the dashboard.</h4>
+  <p>That is intended. Those pages are for admins only.</p>
+
+  <h4>A new staff member cannot sign in.</h4>
+  <p>Adding someone to Staff does not give them a login. An admin must create one on the Login Accounts page.</p>
+
+  <h4>The first page takes a long time to open.</h4>
+  <p>If the system has not been used for a while, the server may need up to a minute to start. Wait and it will open; it is fast after that.</p>
+
+  <h4>The figures look different from my paper records.</h4>
+  <p>Open the bin card for that material or product and go through the ledger line by line. Every movement is listed with its date, who authorised it, and the balance after it. The Edit History shows any corrections.</p>
+</section>
+
+<!-- ======================================================= 15 GLOSSARY -->
+<section class="chapter" id="glossary">
+  <h2><span class="num">15</span>Glossary</h2>
+  <dl class="glossary">
+    <dt>Admin</dt><dd>A user who can see and manage everything, including sales, staff, accounts and corrections.</dd>
+    <dt>Balance</dt><dd>The stock after a line in a ledger.</dd>
+    <dt>Bin card</dt><dd>The ledger of every movement of one material or product, with balances.</dd>
+    <dt>Clerk</dt><dd>A staff member with a login who records stock and production quantities. Cannot see money figures.</dd>
+    <dt>Consumed</dt><dd>A product used to make another product.</dd>
+    <dt>Damages</dt><dd>Pieces produced that are not usable.</dd>
+    <dt>Deduct stock</dt><dd>Take material out of stock for a reason other than production.</dd>
+    <dt>Edit History</dt><dd>The permanent list of every correction made to saved records.</dd>
+    <dt>Line cost</dt><dd>Quantity of a material used multiplied by its unit cost.</dd>
+    <dt>Load stock</dt><dd>Add a delivery of material to stock.</dd>
+    <dt>Material cost</dt><dd>The total cost of the materials used in production.</dd>
+    <dt>O/S (opening stock)</dt><dd>The stock before a line in a ledger.</dd>
+    <dt>Oldest first</dt><dd>Using up older deliveries of a material before newer ones.</dd>
+    <dt>Stock ID</dt><dd>The code given to each delivery of a material, keeping its quantity and price separate.</dd>
+    <dt>Stored</dt><dd>Finished products added to warehouse stock.</dd>
+    <dt>Unit cost</dt><dd>The buying price of one unit of a material, in rupees.</dd>
+    <dt>Usable output</dt><dd>Pieces produced minus pieces damaged.</dd>
+    <dt>Worker</dt><dd>A staff member without a login.</dd>
+  </dl>
+</section>
+
+</body>
+</html>
